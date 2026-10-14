@@ -31,6 +31,34 @@ function ringkas(m) {
   };
 }
 
+// Sorotan dipilih oleh kode, bukan AI. Isinya hanya angka yang sudah ada di data mesin.
+function sorotan(m) {
+  const s = [];
+  if (m.peringkat === 1) s.push("peringkat 1, kerusakan terbanyak dari semua mesin");
+  else if (m.peringkat <= 3) s.push(`masuk tiga besar, peringkat ${m.peringkat}`);
+
+  if (m.tren === "naik") {
+    s.push(`tren naik, dari ${m.kerusakan_12_bulan_sebelumnya} kerusakan menjadi ${m.kerusakan_12_bulan_terakhir} kerusakan`);
+  } else if (m.tren === "turun") {
+    s.push(`tren turun, dari ${m.kerusakan_12_bulan_sebelumnya} kerusakan menjadi ${m.kerusakan_12_bulan_terakhir} kerusakan`);
+  } else if (m.tren === "stabil") {
+    s.push("tren stabil");
+  } else {
+    s.push("data belum cukup untuk menilai tren");
+  }
+
+  const h = m.hari_sejak_kerusakan_terakhir;
+  if (typeof h === "number") {
+    if (h >= 30) s.push(`sudah ${h} hari tanpa kerusakan baru`);
+    else if (h <= 1) s.push(`kerusakan terakhir baru ${h} hari lalu`);
+  }
+
+  if (m.mtbf_hari !== null && m.mtbf_hari !== undefined) {
+    s.push(`MTBF ${koma(m.mtbf_hari)} hari`);
+  }
+  return s;
+}
+
 function angkaDalam(teks) {
   return (teks.match(/\d+(?:[.,]\d+)?/g) || []).map((s) => Number(s.replace(",", ".")));
 }
@@ -71,7 +99,7 @@ async function panggilGemini(prompt) {
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
-              temperature: 0.2,
+              temperature: 0.7,
               maxOutputTokens: 4000,
               responseMimeType: "application/json",
             },
@@ -104,17 +132,20 @@ async function tulisNarasi(daftar) {
 
   const prompt =
     "Kamu menulis ringkasan analisis kerusakan mesin untuk supervisor maintenance. " +
-    "Untuk setiap mesin pada data di bawah, tulis TEPAT SATU kalimat bahasa Indonesia (maksimal 35 kata).\n" +
+    "Untuk setiap mesin pada data di bawah, tulis TEPAT SATU kalimat bahasa Indonesia (maksimal 35 kata) " +
+    "yang menonjolkan isi 'sorotan' mesin itu. Tidak wajib memuat semua angka; pilih yang paling menarik.\n" +
     "Aturan ketat:\n" +
-    "- Hanya pakai angka yang ada pada data mesin itu. Dilarang menghitung, membulatkan ulang, menjumlahkan, atau membandingkan angka sendiri.\n" +
-    "- Sebut nama mesin persis seperti pada data.\n" +
+    "- Hanya pakai angka yang ada pada data mesin itu. Dilarang menghitung, membulatkan ulang, menjumlahkan, mengurangi, atau membandingkan angka sendiri.\n" +
+    "- Sebut nama mesin persis seperti pada data. Jangan menambahkan kata 'Mesin' di depan nama.\n" +
+    "- Variasikan kalimat antar mesin: jangan semua dimulai dengan nama mesin atau kata 'peringkat'. " +
+    "Boleh dibuka dari tren, dari jeda sejak kerusakan terakhir, atau dari biaya. Jangan memakai pola kalimat yang sama untuk dua mesin berurutan.\n" +
     "- Jangan menebak penyebab kerusakan, jangan menyarankan part atau tindakan.\n" +
-    "- Untuk tren, pakai label apa adanya: naik, turun, stabil. Jika labelnya 'data kurang', tulis bahwa data belum cukup untuk menilai tren.\n" +
-    "- Biaya part ditulis dalam juta rupiah memakai nilai biaya_juta_rupiah, misalnya 'Rp 114,9 juta'.\n" +
+    "- Untuk tren, pakai label apa adanya: naik, turun, stabil. Jika tren 'data kurang', tulis bahwa data belum cukup untuk menilai tren.\n" +
+    "- Biaya part, jika disebut, ditulis dalam juta rupiah memakai nilai biaya_juta_rupiah, misalnya 'Rp 114,9 juta'.\n" +
     "- Jika mtbf_hari bernilai null, jangan menyebut MTBF.\n" +
     'Keluaran: JSON array murni, tiap elemen {"mesin_id": angka, "kalimat": "..."}. Tanpa teks lain.\n' +
     "Data:\n" +
-    JSON.stringify(daftar.map(ringkas));
+    JSON.stringify(daftar.map((m) => ({ ...ringkas(m), sorotan: sorotan(m) })));
 
   const teks = await panggilGemini(prompt);
   if (!teks) return cadangan;
