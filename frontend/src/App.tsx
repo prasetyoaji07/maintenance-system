@@ -14,6 +14,7 @@ import Riwayat from './pages/Riwayat'
 import TiketSaya from './pages/TiketSaya'
 import TTDSurat from './pages/TTDSurat'
 import PenugasanMaintenance from './pages/PenugasanMaintenance'
+import AnalisisMesin from './pages/AnalisisMesin'
 import type { Role, User } from './types'
 
 const MENU: Record<Role, string[]> = {
@@ -24,11 +25,12 @@ const MENU: Record<Role, string[]> = {
   spv_divisi: ['Riwayat', 'TTD Surat'],
   teknisi: ['Tiket Saya', 'Riwayat', 'Jadwal PM', 'Laporan Bulanan'],
   mekanik_mtnc: ['Tiket Saya', 'Riwayat', 'Jadwal PM', 'Laporan Bulanan'],
-  supervisor: [
+    supervisor: [
     'Approval',
     'Dashboard',
     'Riwayat',
     'Prediksi',
+    'Analisis Mesin',
     'Jadwal PM',
     'Laporan Bulanan',
     'QR Mesin',
@@ -38,6 +40,7 @@ const MENU: Record<Role, string[]> = {
     'Dashboard',
     'Riwayat',
     'Prediksi',
+    'Analisis Mesin',
     'Jadwal PM',
     'Laporan Bulanan',
     'QR Mesin',
@@ -151,6 +154,8 @@ function App() {
         )}
 
         {halaman === 'Prediksi' && <Prediksi key={user.id} />}
+
+        {halaman === 'Analisis Mesin' && <AnalisisMesin key={user.id} />}
 
         {halaman === 'Jadwal PM' && (
           <JadwalPM key={user.id} user={user} />

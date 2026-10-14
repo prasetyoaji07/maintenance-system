@@ -12,7 +12,7 @@ Proyek ini dikembangkan berdasarkan pengalaman PKL di bagian Maintenance PT TD A
 |---|
 | ![Halaman Login](docs/screenshots/login.png) |
 
-### 2. Operator
+### 2. Leader Divisi
 
 | Lapor Kerusakan |
 |---|
@@ -108,6 +108,13 @@ Peran Leader, Installer, Foreman, dan SPV Divisi hanya dapat melihat dan mempros
 - Memperkirakan kebutuhan spare part menggunakan metode Weighted Moving Average (WMA).
 
 Fitur prediksi membandingkan jendela historis 3, 6, dan 12 bulan melalui backtesting, kemudian memilih jendela dengan nilai WAPE terkecil untuk menghasilkan estimasi kebutuhan part dan status stok.
+
+### Analisis Kerusakan per Mesin (Supervisor dan SPV Maintenance)
+- Tab **Analisis Mesin** menampilkan tabel per mesin: jumlah kerusakan, MTBF, hari sejak kerusakan terakhir, biaya part, jumlah kerusakan 12 bulan penuh terakhir dibanding 12 bulan penuh sebelumnya, dan tren.
+- Peringkat disusun dari jumlah kerusakan terbanyak. Tren hanya dinilai bila datanya cukup (minimal 10 tiket); selain itu tampil "data kurang".
+- Ringkasan narasi satu kalimat per mesin ditulis oleh AI (Gemini), lalu diperiksa sistem. Jika kalimat tidak lolos atau AI tidak tersedia, dipakai kalimat template. Setiap kalimat diberi label **AI** atau **Template**.
+- Angka selalu dihitung oleh SQL dan kode, bukan oleh AI. AI tidak menebak penyebab dan tidak menyarankan tindakan. Jika narasi gagal, tabel angka tetap tampil.
+- Halaman ini berlabel "analisis pada data simulasi".
 
 ## Alur Tiket
 
@@ -215,6 +222,7 @@ Setiap mesin memiliki QR Code berisi alamat `?mesin=<id>`. Operator atau Leader 
 | Database Driver | mysql2 |
 | Database | MySQL-compatible, dikembangkan menggunakan TiDB Cloud Starter |
 | Autentikasi | JWT dan bcrypt |
+| AI (opsional) | Gemini API, hanya untuk menulis kalimat narasi dari angka yang sudah dihitung |
 
 ## Arsitektur
 
@@ -269,6 +277,8 @@ npm install
 
 Isi `backend/.env` dengan konfigurasi koneksi database dan `JWT_SECRET` milik sendiri.
 
+Fitur narasi AI bersifat opsional. Untuk mengaktifkannya, tambahkan `GEMINI_API_KEY` (key dari Google AI Studio) dan, jika ingin mengganti model, `GEMINI_MODEL` (bawaan: `gemini-3.5-flash-lite`) di `backend/.env`. Tanpa key, halaman Analisis Mesin tetap berfungsi dan memakai kalimat template. Jangan membagikan atau meng-commit key.
+
 Untuk membuat secret acak, jalankan:
 
 ```bat
@@ -299,17 +309,19 @@ Buka aplikasi melalui:
 
 ## Akun Demo
 
-Akun berikut digunakan untuk pengujian lokal dan tersedia pada `database/seed.sql`.
+Akun berikut digunakan untuk pengujian lokal. Sebagian besar berasal dari `database/seed.sql`. Catatan: `seed.sql` masih memuat email lama `yamal@operator.com` (role operator); pada database pengembangan, akun ini sudah diubah menjadi `yamal@leaderdivisib.com` (role Leader Divisi).
 
 | Peran | Email | Password |
 |---|---|---|
-| Operator | `yamal@operator.com` | `Operator#2026` |
+| Leader Divisi | `yamal@leaderdivisib.com` | `Operator#2026` |
+| Leader Divisi A | `leader@divisia.com` | `Divisi#2026` |
+| Installer Divisi A | `installer@divisia.com` | `Divisi#2026` |
+| Foreman Divisi A | `foreman@divisia.com` | `Divisi#2026` |
+| SPV Divisi A | `spv@divisia.com` | `Divisi$2026` |
 | Mekanik Maintenance | `raphinha@teknisi.com` | `Teknisi#2026` |
 | SPV Maintenance | `flick@supervisor.com` | `Supervisor#2026` |
 
-Akun untuk peran divisi (Leader, Installer, Foreman, dan SPV Divisi) tidak dicantumkan di README ini.
-
-**Catatan:** Akun tersebut hanya untuk demo. Jangan gunakan password demo untuk akun produksi.
+**Catatan:** akun Divisi A (Leader, Installer, Foreman, SPV Divisi) dan akun mekanik tambahan dibuat lewat skrip lokal pada database pengembangan dan belum ada di `database/seed.sql`. Jika database dibuat dari seed, akun tersebut perlu dibuat terlebih dahulu.
 
 ## Endpoint API
 
@@ -400,6 +412,15 @@ Body `POST /tiket/:id/ttd`:
 | GET | `/dashboard/stok-menipis` | Semua | Mendapatkan daftar stok menipis |
 | GET | `/prediksi/part` | Semua | Mendapatkan prediksi kebutuhan spare part |
 
+### Analisis Mesin
+
+| Method | Endpoint | Hak Akses | Fungsi |
+|---|---|---|---|
+| GET | `/analisis/mesin` | Supervisor, SPV Maintenance | Angka per mesin: jumlah kerusakan, MTBF, biaya part, tren, peringkat |
+| GET | `/analisis/narasi` | Supervisor, SPV Maintenance | Kalimat narasi per mesin (`sumber`: `ai` atau `template`) |
+
+Hasil `/analisis/narasi` disimpan di memori selama 10 menit, dan hanya disimpan bila ada kalimat bersumber AI. Respons memuat `dari_cache` untuk menandai hasil dari cache.
+
 ### Parameter API
 
 Endpoint dashboard downtime, part terpakai, dan MTTR mendukung parameter:
@@ -446,6 +467,14 @@ Kode status yang digunakan mencakup:
 - Data yang digunakan merupakan data pengujian, termasuk riwayat tiket selama empat tahun untuk menguji fitur prediksi.
 - Nilai WAPE pada backtesting mengukur kecocokan metode terhadap data historis yang digunakan, bukan jaminan akurasi pada kondisi produksi nyata.
 - Urutan `CREATE` dan `ALTER` pada `database/schema.sql` belum diuji pada database kosong.
+- **Jalur lapor lama tidak dapat dipicu dari antarmuka.** Endpoint `POST /tiket` masih ada, tetapi data demo tidak punya akun operator dan form Lapor Kerusakan mengarahkan Leader ke alur divisi. Jalur ini belum diuji ulang (regresi).
+- **Notifikasi tiket preventive maintenance belum dibedakan** dari notifikasi tiket kerusakan.
+- **Pengujian preventive maintenance dilakukan manual.** Belum ada pengujian otomatis.
+- **Analisis kerusakan per mesin memakai data simulasi.** Riwayat tiket dibuat oleh skrip lokal yang tidak disertakan dalam repositori, dengan jenis keluhan dan pemakaian part yang acak. Karena itu hubungan gejala ke part tidak bermakna, dan fitur seperti rekomendasi part berdasarkan gejala sengaja tidak dibuat. Yang ditampilkan hanya angka yang dapat dihitung langsung: jumlah kerusakan, MTBF, hari sejak kerusakan terakhir, biaya part, dan tren 12 bulan penuh terakhir dibanding 12 bulan penuh sebelumnya.
+- **Narasi AI hanya menulis kalimat dari angka yang sudah dihitung sistem.** Sistem memeriksa bahwa nama mesin disebut dan setiap angka berasal dari data mesin itu; jika tidak lolos, dipakai kalimat template. Pemeriksaan ini belum menangkap angka milik mesin yang sama yang tertukar posisinya. Label tren dan aturan MTBF kosong hanya diminta lewat instruksi ke AI, tidak diperiksa oleh kode. Penulisan angka (titik atau koma desimal) bisa bervariasi pada kalimat AI.
+- **Narasi AI bergantung pada layanan Gemini.** Model dan kuota dapat berubah di sisi Google. Saat diuji, proyek memakai tier gratis. Hasil narasi disimpan di memori selama 10 menit dan hilang saat backend dimulai ulang.
+- **Tampilan saat narasi gagal belum diuji di browser.** Dari kode, tabel angka tetap tampil, tetapi belum dibuktikan di layar.
+- **Koneksi database pernah terputus sesaat** (`ECONNRESET`) dan menghentikan proses backend saat login. Belum ada penanganan sambung ulang otomatis.
 
 ## Rencana Pengembangan
 

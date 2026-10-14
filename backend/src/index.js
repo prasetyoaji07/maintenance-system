@@ -11,6 +11,7 @@ const dashboardRouter = require("./routes/dashboard");
 const prediksiRouter = require("./routes/prediksi");
 const pmRouter = require("./routes/pm");
 const laporanRouter = require("./routes/laporan");
+const analisisRouter = require("./routes/analisis");
 const { jalankanAutoGeneratePM } = require("./autoGeneratePM");
 const alurDivisiRouter = require("./routes/alurDivisi");
 const penugasanMaintenanceRouter = require("./routes/penugasanMaintenance");
@@ -36,6 +37,7 @@ app.use("/dashboard", dashboardRouter);
 app.use("/prediksi", prediksiRouter);
 app.use("/pm", pmRouter);
 app.use("/laporan", laporanRouter);
+app.use("/analisis", analisisRouter);
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
