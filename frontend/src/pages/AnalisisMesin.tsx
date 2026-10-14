@@ -117,8 +117,7 @@ function AnalisisMesin() {
       </div>
 
       <p className="rounded-lg bg-amber-100 p-3 text-sm text-amber-800">
-        Analisis pada data simulasi. Angka dihitung dari data tiket kerusakan
-        yang selesai; bukan gambaran kondisi pabrik yang sebenarnya.
+        Analisis pada data simulasi. Angka dihitung dari data tiket kerusakan yang selesai.
       </p>
 
       {errorMesin && (
@@ -192,10 +191,7 @@ function AnalisisMesin() {
         <h3 className="font-semibold text-slate-800">Ringkasan Narasi</h3>
         <p className="mt-1 text-xs text-slate-500">
           Kalimat hanya merangkum angka di tabel. Kalimat berlabel AI ditulis
-          Gemini lalu diperiksa sistem (nama mesin harus disebut, semua angka
-          harus berasal dari data mesin itu); jika tidak lolos atau AI
-          gagal, dipakai kalimat template. AI tidak menebak penyebab dan tidak
-          menyarankan tindakan.
+          Gemini lalu diperiksa sistem.
         </p>
 
         {memuatNarasi && !dataNarasi && (
