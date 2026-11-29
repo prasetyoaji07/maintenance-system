@@ -46,6 +46,34 @@ const PILIHAN_PERIODE: { nilai: Periode; label: string }[] = [
   { nilai: 'bulan', label: 'Bulan ini' },
 ]
 
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-6'
+
+function KotakAngka({
+  judul,
+  nilai,
+  keterangan,
+  strip,
+}: {
+  judul: string
+  nilai: string
+  keterangan: string
+  strip: string
+}) {
+  return (
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className={'px-4 py-2 text-sm font-medium text-slate-800 ' + strip}>
+        {judul}
+      </div>
+      <div className="px-4 py-4">
+        <p className="break-words text-2xl font-semibold text-slate-900 sm:text-3xl">
+          {nilai}
+        </p>
+        <p className="mt-1 text-xs text-slate-500">{keterangan}</p>
+      </div>
+    </div>
+  )
+}
+
 function Dashboard() {
   const [periode, setPeriode] = useState<Periode>('semua')
   const [bulan, setBulan] = useState('')
@@ -72,7 +100,7 @@ function Dashboard() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Gagal memuat dashboard')
     }
- }, [periode, bulan])
+  }, [periode, bulan])
 
   useEffect(() => {
     void muat()
@@ -83,41 +111,50 @@ function Dashboard() {
       ? Number(mttr.mttr_menit).toFixed(1) + ' menit'
       : '-'
 
+  const totalDowntime = downtime.reduce(
+    (a, d) => a + Number(d.total_downtime_menit),
+    0,
+  )
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-800">Dashboard</h2>
-        <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
+          Dashboard
+        </h2>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           {PILIHAN_PERIODE.map((p) => (
             <button
               key={p.nilai}
-                onClick={() => {
+              onClick={() => {
                 setPeriode(p.nilai)
                 setBulan('')
               }}
               className={
-                'rounded-lg px-3 py-1.5 text-sm font-semibold ' +
+                'rounded-full px-4 py-1.5 text-center text-sm font-medium transition-colors duration-300 ' +
                 (bulan === '' && periode === p.nilai
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-200 text-slate-700 hover:bg-slate-300')
+                  ? 'bg-blue-700 text-white'
+                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100')
               }
             >
               {p.label}
             </button>
           ))}
-                    <input
+          <input
             type="month"
             value={bulan}
             onChange={(e) => setBulan(e.target.value)}
             className={
-              'rounded-lg border px-3 py-1.5 text-sm ' +
-              (bulan ? 'border-blue-600 bg-blue-50' : 'border-slate-300')
+              'col-span-2 w-full rounded-xl border px-3 py-1.5 text-sm sm:col-span-1 sm:w-auto ' +
+              (bulan
+                ? 'border-blue-600 bg-blue-50'
+                : 'border-slate-300 bg-white')
             }
             aria-label="Pilih bulan"
           />
           <button
             onClick={() => void muat()}
-            className="rounded-lg bg-slate-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="col-span-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors duration-300 hover:bg-slate-700 sm:col-span-1"
           >
             Muat Ulang
           </button>
@@ -125,56 +162,117 @@ function Dashboard() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">{error}</p>
+        <p className="rounded-xl bg-red-100 p-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <p className="text-sm text-slate-500">MTTR (rata-rata waktu perbaikan)</p>
-        <p className="text-3xl font-bold text-blue-700">{nilaiMttr}</p>
-        <p className="text-sm text-slate-500">
-          dari {mttr?.jumlah_tiket_selesai ?? 0} tiket selesai
-        </p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <KotakAngka
+          judul="MTTR"
+          nilai={nilaiMttr}
+          keterangan="rata-rata waktu perbaikan"
+          strip="bg-blue-100"
+        />
+        <KotakAngka
+          judul="Tiket selesai"
+          nilai={String(mttr?.jumlah_tiket_selesai ?? 0)}
+          keterangan="pada periode ini"
+          strip="bg-green-100"
+        />
+        <KotakAngka
+          judul="Total downtime"
+          nilai={String(totalDowntime)}
+          keterangan="menit, semua mesin"
+          strip="bg-amber-100"
+        />
+        <KotakAngka
+          judul="Stok menipis"
+          nilai={String(menipis.length)}
+          keterangan="part, kondisi saat ini"
+          strip="bg-red-100"
+        />
       </div>
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <h3 className="font-semibold text-slate-800">
+      <div className={KARTU}>
+        <h3 className="text-lg font-semibold text-slate-900">
           Total Downtime per Mesin (menit)
         </h3>
-        <div className="mt-3 h-64">
+        <div className="mt-4 h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={downtime}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="mesin_nama" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#e5e7eb"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="mesin_nama"
+                tick={{ fontSize: 11, fill: '#7a7390' }}
+                stroke="#e5e7eb"
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 11, fill: '#7a7390' }}
+                stroke="#e5e7eb"
+              />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: 12,
+                  border: '1px solid #e5e7eb',
+                  fontSize: 12,
+                }}
+              />
               <Bar
                 dataKey="total_downtime_menit"
                 name="Downtime (menit)"
-                fill="#2563eb"
+                fill="#6a5fc1"
+                radius={[6, 6, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <h3 className="font-semibold text-slate-800">Spare Part Terpakai</h3>
+      <div className={KARTU}>
+        <h3 className="text-lg font-semibold text-slate-900">
+          Spare Part Terpakai
+        </h3>
         {part.length === 0 ? (
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-sm text-slate-600">
             Belum ada part terpakai pada periode ini.
           </p>
         ) : (
-          <div className="mt-3 h-64">
+          <div className="mt-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={part}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="part_nama" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#e5e7eb"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="part_nama"
+                  tick={{ fontSize: 11, fill: '#7a7390' }}
+                  stroke="#e5e7eb"
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 11, fill: '#7a7390' }}
+                  stroke="#e5e7eb"
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: '1px solid #e5e7eb',
+                    fontSize: 12,
+                  }}
+                />
                 <Bar
                   dataKey="total_qty_dipakai"
                   name="Jumlah dipakai"
-                  fill="#ea580c"
+                  fill="#a79ce0"
+                  radius={[6, 6, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -182,21 +280,28 @@ function Dashboard() {
         )}
       </div>
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <h3 className="font-semibold text-slate-800">
+      <div className={KARTU}>
+        <h3 className="text-lg font-semibold text-slate-900">
           Stok Menipis (kondisi saat ini)
         </h3>
         {menipis.length === 0 ? (
-          <p className="mt-2 text-slate-600">Semua stok di atas minimum.</p>
+          <p className="mt-2 text-sm text-slate-600">
+            Semua stok di atas minimum.
+          </p>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-4 space-y-2">
             {menipis.map((s) => (
               <li
                 key={s.id}
-                className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
+                className="flex flex-wrap items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800"
               >
-                <span className="font-semibold">{s.nama}</span>: stok {s.stok}{' '}
-                {s.satuan} (minimum {s.minimum_stok})
+                <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium">
+                  menipis
+                </span>
+                <span className="font-semibold">{s.nama}</span>
+                <span>
+                  stok {s.stok} {s.satuan} (minimum {s.minimum_stok})
+                </span>
               </li>
             ))}
           </ul>

@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ambil, kirim } from '../api'
+import DropdownPilih from '../components/DropdownPilih'
 import type { JadwalPM as Jadwal, Mesin, User } from '../types'
 
 interface Props {
   user: User
 }
+
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
+const LABEL = 'text-sm font-medium text-slate-700'
+const INPUT =
+  'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200'
 
 // Tanggal "YYYY-MM-DD" dari backend ditampilkan apa adanya (tanpa Date, supaya tidak bergeser zona waktu)
 function tampilTanggal(s: string): string {
@@ -14,7 +20,7 @@ function tampilTanggal(s: string): string {
 }
 
 function JadwalPM({ user }: Props) {
-  const supervisor = user.role === 'supervisor'
+  const supervisor = ['supervisor', 'spv_mtnc'].includes(user.role)
   const [jadwal, setJadwal] = useState<Jadwal[]>([])
   const [mesin, setMesin] = useState<Mesin[]>([])
   const [mesinId, setMesinId] = useState('')
@@ -46,6 +52,14 @@ function JadwalPM({ user }: Props) {
     e.preventDefault()
     setError('')
     setInfo('')
+
+    // DropdownPilih bukan elemen <select> native, jadi atribut "required"
+    // pada select lama tidak lagi berlaku untuk field ini — divalidasi manual di sini.
+    if (!mesinId) {
+      setError('Pilih mesin dulu.')
+      return
+    }
+
     setSibuk(true)
     try {
       await kirim('/pm', 'POST', {
@@ -54,6 +68,7 @@ function JadwalPM({ user }: Props) {
         interval_hari: Number(interval),
         jatuh_tempo_berikutnya: tempo,
       })
+      setMesinId('')
       setNama('')
       setInterval_('')
       setTempo('')
@@ -82,39 +97,46 @@ function JadwalPM({ user }: Props) {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-slate-800">
-        Jadwal Preventive Maintenance
-      </h2>
+      <div>
+        <h2 className="text-lg font-semibold text-slate-900">
+          Jadwal Preventive Maintenance
+        </h2>
+        <p className="mt-0.5 text-sm text-slate-500">
+          Tiket PM dibuat otomatis saat jadwal jatuh tempo.
+        </p>
+      </div>
 
       {info && (
-        <p className="rounded-lg bg-green-100 p-3 text-green-800">{info}</p>
+        <p className="rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
+          {info}
+        </p>
       )}
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">{error}</p>
+        <p className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
 
       {supervisor && (
         <form
           onSubmit={(e) => void tambah(e)}
-          className="grid gap-3 rounded-xl bg-white p-6 shadow sm:grid-cols-2"
+          className={`${KARTU} grid gap-4 sm:grid-cols-2`}
         >
-          <label className="text-sm text-slate-600">
+          <label className={LABEL}>
             Mesin
-            <select
-              required
-              value={mesinId}
-              onChange={(e) => setMesinId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-            >
-              <option value="">Pilih mesin</option>
-              {mesin.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nama} ({m.lokasi})
-                </option>
-              ))}
-            </select>
+            <DropdownPilih
+              className="mt-1.5 w-full"
+              ariaLabel="Pilih mesin"
+              placeholder="Pilih mesin"
+              nilai={mesinId}
+              onPilih={setMesinId}
+              opsi={mesin.map((m) => ({
+                nilai: String(m.id),
+                label: `${m.nama} (${m.lokasi})`,
+              }))}
+            />
           </label>
-          <label className="text-sm text-slate-600">
+          <label className={LABEL}>
             Nama tugas
             <input
               required
@@ -122,10 +144,10 @@ function JadwalPM({ user }: Props) {
               value={nama}
               onChange={(e) => setNama(e.target.value)}
               placeholder="Contoh: Ganti oli"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={INPUT}
             />
           </label>
-          <label className="text-sm text-slate-600">
+          <label className={LABEL}>
             Interval (hari)
             <input
               required
@@ -134,24 +156,24 @@ function JadwalPM({ user }: Props) {
               max={3650}
               value={interval}
               onChange={(e) => setInterval_(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={INPUT}
             />
           </label>
-          <label className="text-sm text-slate-600">
+          <label className={LABEL}>
             Jatuh tempo pertama
             <input
               required
               type="date"
               value={tempo}
               onChange={(e) => setTempo(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={INPUT}
             />
           </label>
           <div className="sm:col-span-2">
             <button
               type="submit"
               disabled={sibuk}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-400"
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-400"
             >
               Tambah Jadwal
             </button>
@@ -160,7 +182,7 @@ function JadwalPM({ user }: Props) {
       )}
 
       {jadwal.length === 0 && !error && (
-        <p className="rounded-xl bg-white p-6 text-slate-600 shadow">
+        <p className={`${KARTU} text-sm text-slate-600`}>
           Belum ada jadwal PM.
         </p>
       )}
@@ -169,11 +191,12 @@ function JadwalPM({ user }: Props) {
         <div
           key={j.id}
           className={
-            'rounded-xl bg-white p-5 shadow ' + (j.aktif ? '' : 'opacity-60')
+            'rounded-2xl border border-slate-200 bg-white p-5 ' +
+            (j.aktif ? '' : 'opacity-60')
           }
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-slate-800">
+            <p className="font-semibold text-slate-900">
               {j.nama_tugas} - {j.mesin_nama}
             </p>
             <div className="flex gap-2">
@@ -202,7 +225,7 @@ function JadwalPM({ user }: Props) {
             <button
               onClick={() => void ubahAktif(j)}
               disabled={sibuk}
-              className="mt-3 rounded-lg bg-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-300 disabled:opacity-60"
+              className="mt-3 rounded-xl border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               {j.aktif ? 'Nonaktifkan' : 'Aktifkan'}
             </button>

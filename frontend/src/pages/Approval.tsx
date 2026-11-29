@@ -16,6 +16,8 @@ interface RiwayatStok {
   supervisor_nama: string
 }
 
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
+
 function waktu(iso: string | null): string {
   if (!iso) return '-'
   return (
@@ -27,6 +29,30 @@ function waktu(iso: string | null): string {
       hour: '2-digit',
       minute: '2-digit',
     }) + ' WIB'
+  )
+}
+
+function KotakAngka({
+  judul,
+  nilai,
+  keterangan,
+  strip,
+}: {
+  judul: string
+  nilai: number
+  keterangan: string
+  strip: string
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className={'px-4 py-2 text-sm font-medium text-slate-800 ' + strip}>
+        {judul}
+      </div>
+      <div className="px-4 py-4">
+        <p className="text-3xl font-semibold text-slate-900">{nilai}</p>
+        <p className="mt-1 text-xs text-slate-500">{keterangan}</p>
+      </div>
+    </div>
   )
 }
 
@@ -143,21 +169,40 @@ function Approval({ user }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-slate-800">
+    <div className="space-y-6">
+      <h2 className="text-2xl font-semibold text-slate-900">
         Approval ({user.nama})
       </h2>
 
       {info && (
-        <p className="rounded-lg bg-green-100 p-3 text-green-800">{info}</p>
+        <p className="rounded-xl bg-green-100 p-3 text-sm text-green-800">
+          {info}
+        </p>
       )}
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">{error}</p>
+        <p className="rounded-xl bg-red-100 p-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <h3 className="font-semibold text-slate-800">Tambah Stok</h3>
-        <div className="mt-3 flex flex-wrap items-start gap-3">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <KotakAngka
+          judul="Menunggu approval"
+          nilai={tiket.length}
+          keterangan="tiket"
+          strip="bg-amber-100"
+        />
+        <KotakAngka
+          judul="Spare part"
+          nilai={parts.length}
+          keterangan="terdaftar"
+          strip="bg-blue-100"
+        />
+      </div>
+
+      <div className={KARTU}>
+        <h3 className="text-lg font-semibold text-slate-900">Tambah Stok</h3>
+        <div className="mt-4 flex flex-wrap items-start gap-3">
           <PartPicker
             key={`stok-${versi}`}
             parts={parts}
@@ -168,23 +213,23 @@ function Approval({ user }: Props) {
             type="number"
             min={1}
             placeholder="Jumlah"
-            className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-28 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition-colors duration-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
             value={qty}
             onChange={(e) => setQty(e.target.value)}
           />
           <button
             onClick={tambahStok}
             disabled={sibuk}
-            className="rounded-lg bg-slate-700 px-4 py-2 font-semibold text-white hover:bg-slate-800 disabled:bg-slate-400"
+            className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white transition-colors duration-300 hover:bg-slate-700 disabled:bg-slate-400"
           >
             Tambah Stok
           </button>
         </div>
       </div>
 
-      <div className="rounded-xl bg-white p-6 shadow">
+      <div className={KARTU}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h3 className="font-semibold text-slate-800">
+          <h3 className="text-lg font-semibold text-slate-900">
             Riwayat Penambahan Stok
           </h3>
           <PartPicker
@@ -205,7 +250,7 @@ function Approval({ user }: Props) {
         </p>
 
         {riwayatError && (
-          <p className="mt-3 rounded-lg bg-red-100 p-3 text-sm text-red-700">
+          <p className="mt-3 rounded-xl bg-red-100 p-3 text-sm text-red-700">
             {riwayatError}
           </p>
         )}
@@ -217,25 +262,30 @@ function Approval({ user }: Props) {
         )}
 
         {riwayat.length > 0 && (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm text-slate-700">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-4 font-medium">Waktu</th>
-                  <th className="py-2 pr-4 font-medium">Supervisor</th>
-                  <th className="py-2 pr-4 font-medium">Tambah</th>
-                  <th className="py-2 font-medium">Stok</th>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                  <th className="py-3 pr-4 font-medium">Waktu</th>
+                  <th className="py-3 pr-4 font-medium">Supervisor</th>
+                  <th className="py-3 pr-4 font-medium">Tambah</th>
+                  <th className="py-3 font-medium">Stok</th>
                 </tr>
               </thead>
               <tbody>
                 {riwayat.map((r) => (
-                  <tr key={r.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-4">{waktu(r.created_at)}</td>
-                    <td className="py-2 pr-4">{r.supervisor_nama}</td>
-                    <td className="py-2 pr-4 font-semibold text-green-700">
-                      +{r.qty_tambah}
+                  <tr
+                    key={r.id}
+                    className="border-b border-slate-100 transition-colors hover:bg-slate-50"
+                  >
+                    <td className="py-3 pr-4">{waktu(r.created_at)}</td>
+                    <td className="py-3 pr-4">{r.supervisor_nama}</td>
+                    <td className="py-3 pr-4">
+                      <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                        +{r.qty_tambah}
+                      </span>
                     </td>
-                    <td className="py-2">
+                    <td className="py-3">
                       {r.stok_sebelum} menjadi {r.stok_sesudah}
                     </td>
                   </tr>
@@ -247,7 +297,7 @@ function Approval({ user }: Props) {
       </div>
 
       {tiket.length === 0 && !error && (
-        <p className="rounded-xl bg-white p-6 text-slate-600 shadow">
+        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
           Tidak ada tiket yang menunggu approval.
         </p>
       )}
@@ -255,12 +305,12 @@ function Approval({ user }: Props) {
       {tiket.map((t) => {
         const adaMenunggu = t.parts.some((p) => p.status === 'menunggu_approval')
         return (
-          <div key={t.id} className="rounded-xl bg-white p-6 shadow">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-800">
+          <div key={t.id} className={KARTU}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-lg font-semibold text-slate-900">
                 #{t.id} - {t.mesin}
               </h3>
-              <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-800">
+              <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-medium text-orange-800">
                 {t.status}
               </span>
             </div>
@@ -280,7 +330,7 @@ function Approval({ user }: Props) {
                     {p.status !== 'dipakai' &&
                       stok !== undefined &&
                       stok < p.qty_dipakai && (
-                        <span className="ml-2 font-semibold text-red-600">
+                        <span className="ml-2 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
                           stok belum cukup
                         </span>
                       )}
@@ -294,7 +344,7 @@ function Approval({ user }: Props) {
                 <button
                   onClick={() => setujui(t)}
                   disabled={sibuk}
-                  className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 disabled:bg-slate-400"
+                  className="rounded-xl bg-green-600 px-5 py-2 text-sm font-medium text-white transition-colors duration-300 hover:bg-green-700 disabled:bg-slate-400"
                 >
                   Setujui
                 </button>

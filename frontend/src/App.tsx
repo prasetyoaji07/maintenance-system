@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { ambilUserTersimpan, hapusSesi } from './api'
 import AlurDivisi from './pages/AlurDivisi'
@@ -25,7 +24,7 @@ const MENU: Record<Role, string[]> = {
   spv_divisi: ['Riwayat', 'TTD Surat'],
   teknisi: ['Tiket Saya', 'Riwayat', 'Jadwal PM', 'Laporan Bulanan'],
   mekanik_mtnc: ['Tiket Saya', 'Riwayat', 'Jadwal PM', 'Laporan Bulanan'],
-    supervisor: [
+  supervisor: [
     'Approval',
     'Dashboard',
     'Riwayat',
@@ -63,6 +62,64 @@ function halamanAwal(u: User, mesinQR: string | null): string {
   return MENU[u.role]?.[0] || 'Riwayat'
 }
 
+function MenuDropdown({
+  menu,
+  aktif,
+  onPilih,
+}: {
+  menu: string[]
+  aktif: string
+  onPilih: (m: string) => void
+}) {
+  const [buka, setBuka] = useState(false)
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setBuka(!buka)}
+        aria-haspopup="listbox"
+        aria-expanded={buka}
+        className="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
+      >
+        <span className="truncate">
+          {menu.includes(aktif) ? aktif : 'Pilih menu'}
+        </span>
+        <span aria-hidden="true" className="ml-2 text-xs text-slate-500">
+          {buka ? '▲' : '▼'}
+        </span>
+      </button>
+
+      {buka && (
+        <ul
+          role="listbox"
+          className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1"
+        >
+          {menu.map((m) => (
+            <li key={m} role="option" aria-selected={m === aktif}>
+              <button
+                type="button"
+                onClick={() => {
+                  onPilih(m)
+                  setBuka(false)
+                }}
+                className={
+                  'block w-full px-3 py-2 text-left text-sm ' +
+                  (m === aktif
+                    ? 'bg-blue-50 font-semibold text-blue-700'
+                    : 'text-slate-700 hover:bg-slate-100')
+                }
+              >
+                {m}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function App() {
   const [user, setUser] = useState<User | null>(ambilUserTersimpan)
   const [mesinQR] = useState<string | null>(bacaMesinQR)
@@ -88,10 +145,10 @@ function App() {
   const menuUser = MENU[user.role] || MENU.operator
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="bg-white shadow print:hidden">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <h1 className="text-xl font-bold text-blue-700">
+    <div className="min-h-screen bg-slate-50">
+      <header className="border-b border-slate-200 bg-white print:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+          <h1 className="text-lg font-semibold text-slate-900">
             Sistem Maintenance dan Spare Part
           </h1>
 
@@ -101,23 +158,29 @@ function App() {
             </span>
             <button
               onClick={logout}
-              className="rounded-lg bg-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-300"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition-colors duration-300 hover:bg-slate-100"
             >
               Keluar
             </button>
           </div>
         </div>
 
-        <nav className="mx-auto flex max-w-5xl flex-wrap gap-2 px-6 pb-3">
+        {/* Layar kecil (HP): menu berupa dropdown */}
+        <div className="mx-auto max-w-7xl px-4 pb-3 sm:hidden">
+                   <MenuDropdown menu={menuUser} aktif={halaman} onPilih={setHalaman} />
+        </div>
+
+        {/* Layar lebar: tab seperti sebelumnya */}
+        <nav className="mx-auto hidden max-w-7xl flex-wrap gap-x-6 px-6 sm:flex">
           {menuUser.map((m) => (
             <button
               key={m}
               onClick={() => setHalaman(m)}
               className={
-                'rounded-lg px-4 py-2 text-sm font-semibold ' +
+                'border-b-2 py-3 text-sm font-medium transition-colors duration-300 ' +
                 (halaman === m
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-200 text-slate-700 hover:bg-slate-300')
+                  ? 'border-blue-700 text-blue-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-900')
               }
             >
               {m}
@@ -126,7 +189,7 @@ function App() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl p-6">
+      <main className="mx-auto max-w-7xl p-4 sm:p-6">
         {halaman === 'Lapor Kerusakan' && (
           <LaporKerusakan
             key={user.id}

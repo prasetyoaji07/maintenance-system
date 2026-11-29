@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ambil } from '../api'
+import DropdownPilih from '../components/DropdownPilih'
 import type { Mesin, RiwayatMesin } from '../types'
 
 interface Props {
   mesinAwal?: string | null
 }
+
+const KARTU = 'rounded-2xl border border-slate-200 bg-white'
 
 // Database menyimpan waktu UTC, tampilannya dikonversi ke WIB
 function tampilWaktu(iso: string | null): string {
@@ -28,10 +31,31 @@ function tampilDurasi(menit: number | null): string {
 }
 
 const WARNA_STATUS: Record<string, string> = {
-  pending: 'bg-yellow-100 text-yellow-800',
+  pending: 'bg-amber-100 text-amber-800',
   diproses: 'bg-blue-100 text-blue-800',
   menunggu_approval: 'bg-orange-100 text-orange-800',
   selesai: 'bg-green-100 text-green-800',
+}
+
+function KotakRingkas({
+  judul,
+  nilai,
+  strip,
+}: {
+  judul: string
+  nilai: string | number
+  strip: string
+}) {
+  return (
+    <div className={KARTU + ' overflow-hidden'}>
+      <div className={'px-4 py-2 text-sm font-medium text-slate-800 ' + strip}>
+        {judul}
+      </div>
+      <div className="px-4 py-4">
+        <p className="text-2xl font-semibold text-slate-900">{nilai}</p>
+      </div>
+    </div>
+  )
 }
 
 function Riwayat({ mesinAwal = null }: Props) {
@@ -88,83 +112,80 @@ function Riwayat({ mesinAwal = null }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl bg-white p-6 shadow">
-        <h2 className="mb-4 text-lg font-bold text-slate-800">
+    <div className="space-y-6">
+      <div className={KARTU + ' p-6'}>
+        <h2 className="mb-4 text-2xl font-semibold text-slate-900">
           Riwayat Kerusakan per Mesin
         </h2>
         {infoQR && (
-          <p className="mb-4 rounded-lg bg-blue-100 p-3 text-sm text-blue-800">
+          <p className="mb-4 rounded-xl bg-blue-100 p-3 text-sm text-blue-800">
             {infoQR}
           </p>
         )}
-        <label className="flex items-center gap-2 text-sm text-slate-600">
-          Mesin:
-          <select
-            className="rounded-lg border border-slate-300 px-3 py-1.5"
-            value={mesinId ?? ''}
-            onChange={(e) => gantiMesin(e.target.value)}
-          >
-            <option value="">-- pilih mesin --</option>
-            {daftarMesin.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.nama} ({m.lokasi})
-              </option>
-            ))}
-          </select>
+        <label className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <DropdownPilih
+            className="w-full sm:w-64"
+            ariaLabel="Pilih mesin"
+            nilai={mesinId !== null ? String(mesinId) : ''}
+            onPilih={gantiMesin}
+            placeholder="-- pilih mesin --"
+            opsi={daftarMesin.map((m) => ({
+              nilai: String(m.id),
+              label: `${m.nama} (${m.lokasi})`,
+            }))}
+          />
         </label>
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-100 p-4 text-red-700">
+        <p className="rounded-xl bg-red-100 p-4 text-sm text-red-700">
           Gagal memuat: {error}
         </p>
       )}
-      {memuat && <p className="text-slate-500">Memuat...</p>}
+      {memuat && <p className="text-sm text-slate-500">Memuat...</p>}
 
       {data && !memuat && mesinId !== null && (
         <>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Jumlah kerusakan</p>
-              <p className="text-2xl font-bold text-slate-800">
-                {data.tiket.filter((t) => t.jenis_tiket === 'kerusakan').length}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Total downtime</p>
-              <p className="text-2xl font-bold text-slate-800">
-                {tampilDurasi(totalDowntime)}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Status sekarang</p>
-              <p className="text-2xl font-bold text-slate-800">
-                {data.mesin.status}
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <KotakRingkas
+              judul="Jumlah kerusakan"
+              nilai={
+                data.tiket.filter((t) => t.jenis_tiket === 'kerusakan').length
+              }
+              strip="bg-red-100"
+            />
+            <KotakRingkas
+              judul="Total downtime"
+              nilai={tampilDurasi(totalDowntime)}
+              strip="bg-amber-100"
+            />
+            <KotakRingkas
+              judul="Status sekarang"
+              nilai={data.mesin.status}
+              strip="bg-blue-100"
+            />
           </div>
 
           {data.tiket.length === 0 && (
-            <p className="rounded-lg bg-white p-6 text-slate-500 shadow">
+            <p className={KARTU + ' p-6 text-sm text-slate-500'}>
               Mesin ini belum pernah rusak.
             </p>
           )}
 
           {data.tiket.map((t) => (
-            <div key={t.id} className="rounded-xl bg-white p-5 shadow">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="font-bold text-slate-800">
+            <div key={t.id} className={KARTU + ' p-5'}>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-semibold text-slate-900">
                   Tiket #{t.id}
                   {t.jenis_tiket === 'pm' && (
-                    <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800">
+                    <span className="ml-2 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">
                       PM
                     </span>
                   )}
                 </p>
                 <span
                   className={
-                    'rounded-full px-3 py-1 text-xs font-semibold ' +
+                    'rounded-full px-3 py-1 text-xs font-medium ' +
                     (WARNA_STATUS[t.status] ?? 'bg-slate-100 text-slate-700')
                   }
                 >
@@ -172,12 +193,15 @@ function Riwayat({ mesinAwal = null }: Props) {
                 </span>
               </div>
               <p className="mb-3 text-slate-700">{t.keluhan}</p>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-slate-600">
-                <p>{t.jenis_tiket === 'pm' ? 'Dijadwalkan oleh' : 'Operator'}: {t.operator}</p>
+              <div className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm text-slate-600 sm:grid-cols-2">
+                <p>
+                  {t.jenis_tiket === 'pm' ? 'Dijadwalkan oleh' : 'Operator'}:{' '}
+                  {t.operator}
+                </p>
                 <p>Teknisi: {t.teknisi ?? '-'}</p>
                 <p>Dilaporkan: {tampilWaktu(t.created_at)}</p>
                 <p>Selesai: {tampilWaktu(t.selesai_at)}</p>
-                <p className="col-span-2 font-semibold text-slate-800">
+                <p className="font-semibold text-slate-900 sm:col-span-2">
                   Downtime:{' '}
                   {t.jenis_tiket === 'pm'
                     ? 'Tidak ada (mesin tetap jalan)'

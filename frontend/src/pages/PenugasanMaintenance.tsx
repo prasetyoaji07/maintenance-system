@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import { ambil, kirim } from '../api'
 
@@ -25,6 +24,8 @@ interface Mekanik {
   id: number
   nama: string
 }
+
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
 
 export default function PenugasanMaintenance() {
   const [tiket, setTiket] = useState<TiketAntrean[]>([])
@@ -115,10 +116,10 @@ export default function PenugasanMaintenance() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
+          <h1 className="text-lg font-semibold text-slate-900">
             Penugasan Maintenance
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -130,7 +131,7 @@ export default function PenugasanMaintenance() {
         <button
           onClick={() => void muatData()}
           disabled={loading}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
           {loading ? 'Memuat...' : 'Muat Ulang'}
         </button>
@@ -139,7 +140,7 @@ export default function PenugasanMaintenance() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700"
         >
           {error}
         </div>
@@ -148,7 +149,7 @@ export default function PenugasanMaintenance() {
       {pesan && (
         <div
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+          className="rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800"
         >
           {pesan}
         </div>
@@ -157,7 +158,7 @@ export default function PenugasanMaintenance() {
       {loading ? (
         <p className="text-sm text-slate-500">Memuat antrean tiket...</p>
       ) : tiket.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
           <p className="font-semibold text-slate-700">
             Belum ada tiket untuk ditugaskan
           </p>
@@ -169,16 +170,13 @@ export default function PenugasanMaintenance() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {tiket.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
+            <article key={item.id} className={KARTU}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Tiket #{item.id}
                   </p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-800">
+                  <h2 className="mt-1 text-lg font-semibold text-slate-900">
                     {item.nama_mesin}
                   </h2>
                   <p className="text-sm text-slate-500">
@@ -186,7 +184,7 @@ export default function PenugasanMaintenance() {
                   </p>
                 </div>
 
-                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                   Menunggu Penugasan
                 </span>
               </div>
@@ -227,8 +225,8 @@ export default function PenugasanMaintenance() {
               </div>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <p className="font-semibold">Foreman</p>
+                <div className="rounded-xl bg-slate-50 p-3 text-sm">
+                  <p className="font-semibold text-slate-800">Foreman</p>
                   <p className="text-green-700">
                     {item.ttd_foreman_oleh || 'Belum tersedia'}
                   </p>
@@ -239,8 +237,8 @@ export default function PenugasanMaintenance() {
                   )}
                 </div>
 
-                <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <p className="font-semibold">SPV Divisi</p>
+                <div className="rounded-xl bg-slate-50 p-3 text-sm">
+                  <p className="font-semibold text-slate-800">SPV Divisi</p>
                   <p className="text-green-700">
                     {item.ttd_spv_oleh || 'Belum tersedia'}
                   </p>
@@ -270,7 +268,7 @@ export default function PenugasanMaintenance() {
                     }))
                   }
                   disabled={menugaskan === item.id || mekanik.length === 0}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-400"
                 >
                   <option value="">-- Pilih mekanik --</option>
                   {mekanik.map((orang) => (
@@ -287,7 +285,7 @@ export default function PenugasanMaintenance() {
                     mekanik.length === 0 ||
                     !pilihanMekanik[item.id]
                   }
-                  className="w-full rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {menugaskan === item.id
                     ? 'Menugaskan...'

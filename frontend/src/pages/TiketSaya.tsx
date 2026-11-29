@@ -7,6 +7,9 @@ interface Props {
   user: User
 }
 
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
+const KARTU_TTD = 'rounded-2xl border border-blue-200 bg-white p-6'
+
 const WARNA: Record<StatusTiket, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
   diproses: 'bg-blue-100 text-blue-800',
@@ -266,13 +269,16 @@ function TiketSaya({ user }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-800">
-          Tiket Saya ({user.nama})
-        </h2>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Tiket Saya</h2>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Teknisi: {user.nama} · diperbarui otomatis tiap 6 detik
+          </p>
+        </div>
         {aktif ? null : (
           <button
             onClick={() => void aktifkanNotifikasi()}
-            className="rounded-lg bg-yellow-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-yellow-600"
+            className="rounded-xl bg-yellow-500 px-4 py-2 text-sm font-semibold text-white hover:bg-yellow-600"
           >
             Aktifkan Notifikasi
           </button>
@@ -280,8 +286,8 @@ function TiketSaya({ user }: Props) {
       </div>
 
       {bannerBaru && (
-        <div className="flex items-start justify-between gap-3 rounded-lg bg-yellow-100 p-3 text-yellow-900">
-          <p className="font-semibold">{bannerBaru}</p>
+        <div className="flex items-start justify-between gap-3 rounded-xl bg-yellow-100 px-4 py-3 text-yellow-900">
+          <p className="text-sm font-semibold">{bannerBaru}</p>
           <button
             onClick={() => setBannerBaru('')}
             className="text-sm font-semibold underline"
@@ -292,14 +298,18 @@ function TiketSaya({ user }: Props) {
       )}
 
       {info && (
-        <p className="rounded-lg bg-green-100 p-3 text-green-800">{info}</p>
+        <p className="rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
+          {info}
+        </p>
       )}
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">{error}</p>
+        <p className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
 
       {tiket.length === 0 && !error && (
-        <p className="rounded-xl bg-white p-6 text-slate-600 shadow">
+        <p className={`${KARTU} text-sm text-slate-600`}>
           Tidak ada tiket untuk Anda saat ini.
         </p>
       )}
@@ -312,13 +322,7 @@ function TiketSaya({ user }: Props) {
         const lanjutInfo =
           t.status === 'menunggu_approval' ? cekLanjut(t, parts) : null
         return (
-          <div
-            key={t.id}
-            className={
-              'rounded-xl bg-white p-6 shadow ' +
-              (dariTtd ? 'border border-blue-200' : '')
-            }
-          >
+          <div key={t.id} className={dariTtd ? KARTU_TTD : KARTU}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 {dariTtd && (
@@ -326,7 +330,7 @@ function TiketSaya({ user }: Props) {
                     Maintenance dari TTD Surat
                   </p>
                 )}
-                <h3 className="font-semibold text-slate-800">
+                <h3 className="font-semibold text-slate-900">
                   #{t.id} - {t.mesin}
                   {t.jenis_tiket === 'pm' && (
                     <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800">
@@ -380,7 +384,7 @@ function TiketSaya({ user }: Props) {
               </div>
             ) : (
               <>
-                <p className="mt-2 text-slate-700">{t.keluhan}</p>
+                <p className="mt-2 text-sm text-slate-700">{t.keluhan}</p>
                 <p className="mt-1 text-sm text-slate-500">
                   {t.jenis_tiket === 'pm' ? 'Dijadwalkan oleh' : 'Dilapor'}{' '}
                   {t.operator} pada {waktu(t.created_at)}
@@ -407,7 +411,7 @@ function TiketSaya({ user }: Props) {
                 <button
                   onClick={() => terima(t)}
                   disabled={sibuk}
-                  className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-400"
+                  className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:bg-slate-400"
                 >
                   Terima Tiket
                 </button>
@@ -430,7 +434,7 @@ function TiketSaya({ user }: Props) {
                     type="number"
                     min={1}
                     placeholder="Jumlah"
-                    className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-24 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
                     value={qty[t.id] ?? ''}
                     onChange={(e) =>
                       setQty((s) => ({ ...s, [t.id]: e.target.value }))
@@ -439,14 +443,14 @@ function TiketSaya({ user }: Props) {
                   <button
                     onClick={() => pakaiPart(t)}
                     disabled={sibuk}
-                    className="rounded-lg bg-slate-700 px-4 py-2 font-semibold text-white hover:bg-slate-800 disabled:bg-slate-400"
+                    className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:bg-slate-400"
                   >
                     Pakai Part
                   </button>
                   <button
                     onClick={() => selesai(t)}
                     disabled={sibuk}
-                    className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700 disabled:bg-slate-400"
+                    className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:bg-slate-400"
                   >
                     {dariTtd ? 'Selesaikan Maintenance' : 'Selesai'}
                   </button>
@@ -458,7 +462,7 @@ function TiketSaya({ user }: Props) {
                   <button
                     onClick={() => lanjut(t)}
                     disabled={sibuk || !lanjutInfo.bisa}
-                    className="rounded-lg bg-orange-600 px-4 py-2 font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                    className="rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-slate-400"
                   >
                     Lanjut
                   </button>

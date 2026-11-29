@@ -1,1 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+@theme {
+  /* Aksen violet (menggantikan biru bawaan) */
+  --color-blue-50: #f3f1fb;
+  --color-blue-100: #e9e6f7;
+  --color-blue-200: #d4cfef;
+  --color-blue-500: #6a5fc1;
+  --color-blue-600: #6a5fc1;
+  --color-blue-700: #422082;
+  --color-blue-800: #342066;
+
+  /* Indigo disamakan dengan violet supaya lencana dan tombol serasi */
+  --color-indigo-100: #e9e6f7;
+  --color-indigo-600: #6a5fc1;
+  --color-indigo-700: #422082;
+  --color-indigo-800: #342066;
+
+  /* Netral keunguan (teks, garis, tombol gelap) */
+  --color-slate-50: #f7f6fa;
+  --color-slate-100: #efeef4;
+  --color-slate-200: #e5e7eb;
+  --color-slate-300: #cfcfdb;
+  --color-slate-400: #a39cb5;
+  --color-slate-500: #7a7390;
+  --color-slate-600: #5b5370;
+  --color-slate-700: #150f23;
+  --color-slate-800: #1f1633;
+  --color-slate-900: #150f23;
+
+  /* Kartu: bayangan diganti garis tipis */
+  --shadow-sm: 0 0 0 1px #e5e7eb;
+
+  --font-sans: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: #f7f6fa;
+  color: #1f1633;
+  font-family: var(--font-sans);
+}

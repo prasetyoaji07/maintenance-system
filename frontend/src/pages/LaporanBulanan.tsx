@@ -50,6 +50,28 @@ interface LaporanBulananData {
   penambahan_stok: PenambahanStok[]
 }
 
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
+const TH = 'py-2 pr-3 text-xs font-semibold uppercase tracking-wide text-slate-500'
+
+function KotakAngka({
+  judul,
+  nilai,
+  warna,
+}: {
+  judul: string
+  nilai: string | number
+  warna: string
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+      <p className="text-xs font-medium text-slate-500">{judul}</p>
+      <div className={`mt-2 rounded-xl px-3 py-2 ${warna}`}>
+        <p className="text-2xl font-bold">{nilai}</p>
+      </div>
+    </div>
+  )
+}
+
 function formatTanggal(iso: string | null): string {
   if (!iso) return '-'
   return new Date(iso).toLocaleString('id-ID', {
@@ -101,7 +123,12 @@ function LaporanBulanan() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h2 className="text-lg font-semibold text-slate-800">Laporan Bulanan</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Laporan Bulanan</h2>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Ringkasan tiket selesai dan penambahan stok per bulan.
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="month"
@@ -110,19 +137,19 @@ function LaporanBulanan() {
               setBulan(e.target.value)
               void muat(e.target.value)
             }}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200"
             aria-label="Pilih bulan"
           />
           <button
             onClick={() => void muat(bulan)}
-            className="rounded-lg bg-slate-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             Muat Ulang
           </button>
           <button
             onClick={() => window.print()}
             disabled={!data}
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
           >
             Cetak
           </button>
@@ -130,10 +157,10 @@ function LaporanBulanan() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">{error}</p>
+        <p className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
 
-      {memuat && !data && <p className="text-slate-600">Memuat laporan...</p>}
+      {memuat && !data && <p className="text-sm text-slate-600">Memuat laporan...</p>}
 
       {data && (
         <>
@@ -142,66 +169,70 @@ function LaporanBulanan() {
           </h2>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Tiket Kerusakan</p>
-              <p className="text-2xl font-bold text-blue-700">
-                {r?.jumlah_tiket_kerusakan ?? 0}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Tiket PM</p>
-              <p className="text-2xl font-bold text-blue-700">
-                {r?.jumlah_tiket_pm ?? 0}
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Total Downtime</p>
-              <p className="text-2xl font-bold text-blue-700">
-                {r?.total_downtime_menit ?? 0} mnt
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">MTTR</p>
-              <p className="text-2xl font-bold text-blue-700">
-                {r ? Number(r.mttr_menit).toFixed(1) : 0} mnt
-              </p>
-            </div>
-            <div className="rounded-xl bg-white p-4 shadow">
-              <p className="text-xs text-slate-500">Penambahan Stok</p>
-              <p className="text-2xl font-bold text-blue-700">
-                {r?.jumlah_penambahan_stok ?? 0}
-              </p>
-            </div>
+            <KotakAngka
+              judul="Tiket Kerusakan"
+              nilai={r?.jumlah_tiket_kerusakan ?? 0}
+              warna="bg-red-100 text-red-800"
+            />
+            <KotakAngka
+              judul="Tiket PM"
+              nilai={r?.jumlah_tiket_pm ?? 0}
+              warna="bg-blue-100 text-blue-800"
+            />
+            <KotakAngka
+              judul="Total Downtime"
+              nilai={`${r?.total_downtime_menit ?? 0} mnt`}
+              warna="bg-amber-100 text-amber-800"
+            />
+            <KotakAngka
+              judul="MTTR"
+              nilai={`${r ? Number(r.mttr_menit).toFixed(1) : 0} mnt`}
+              warna="bg-green-100 text-green-800"
+            />
+            <KotakAngka
+              judul="Penambahan Stok"
+              nilai={r?.jumlah_penambahan_stok ?? 0}
+              warna="bg-slate-100 text-slate-800"
+            />
           </div>
 
-          <div className="rounded-xl bg-white p-6 shadow">
-            <h3 className="font-semibold text-slate-800">
+          <div className={KARTU}>
+            <h3 className="font-semibold text-slate-900">
               Tiket Selesai ({data.tiket.length})
             </h3>
             {data.tiket.length === 0 ? (
-              <p className="mt-2 text-slate-600">
+              <p className="mt-2 text-sm text-slate-600">
                 Tidak ada tiket selesai pada bulan ini.
               </p>
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b text-slate-500">
-                      <th className="py-2 pr-3">Mesin</th>
-                      <th className="py-2 pr-3">Jenis</th>
-                      <th className="py-2 pr-3">Keluhan</th>
-                      <th className="py-2 pr-3">Teknisi</th>
-                      <th className="py-2 pr-3">Selesai</th>
-                      <th className="py-2 pr-3">Downtime</th>
-                      <th className="py-2 pr-3">Part Dipakai</th>
+                    <tr className="border-b border-slate-200">
+                      <th className={TH}>Mesin</th>
+                      <th className={TH}>Jenis</th>
+                      <th className={TH}>Keluhan</th>
+                      <th className={TH}>Teknisi</th>
+                      <th className={TH}>Selesai</th>
+                      <th className={TH}>Downtime</th>
+                      <th className={TH}>Part Dipakai</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="text-slate-700">
                     {data.tiket.map((t) => (
-                      <tr key={t.id} className="border-b last:border-0">
+                      <tr key={t.id} className="border-b border-slate-100 last:border-0">
                         <td className="py-2 pr-3">{t.mesin_nama}</td>
                         <td className="py-2 pr-3">
-                          {t.jenis_tiket === 'pm' ? 'PM' : 'Kerusakan'}
+                          <span
+                            className={
+                              'rounded-full px-2 py-0.5 text-xs font-semibold ' +
+                              (t.jenis_tiket === 'pm'
+                                ? 'bg-indigo-100 text-indigo-800'
+                                : 'bg-red-100 text-red-800')
+                            }
+                          >
+                            {t.jenis_tiket === 'pm' ? 'PM' : 'Kerusakan'}
+                          </span>
                         </td>
                         <td className="py-2 pr-3">{t.keluhan}</td>
                         <td className="py-2 pr-3">{t.teknisi ?? '-'}</td>
@@ -224,30 +255,30 @@ function LaporanBulanan() {
             )}
           </div>
 
-          <div className="rounded-xl bg-white p-6 shadow">
-            <h3 className="font-semibold text-slate-800">
+          <div className={KARTU}>
+            <h3 className="font-semibold text-slate-900">
               Penambahan Stok ({data.penambahan_stok.length})
             </h3>
             {data.penambahan_stok.length === 0 ? (
-              <p className="mt-2 text-slate-600">
+              <p className="mt-2 text-sm text-slate-600">
                 Tidak ada penambahan stok pada bulan ini.
               </p>
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b text-slate-500">
-                      <th className="py-2 pr-3">Part</th>
-                      <th className="py-2 pr-3">Nomor Part</th>
-                      <th className="py-2 pr-3">Jumlah</th>
-                      <th className="py-2 pr-3">Stok Sebelum → Sesudah</th>
-                      <th className="py-2 pr-3">Oleh</th>
-                      <th className="py-2 pr-3">Tanggal</th>
+                    <tr className="border-b border-slate-200">
+                      <th className={TH}>Part</th>
+                      <th className={TH}>Nomor Part</th>
+                      <th className={TH}>Jumlah</th>
+                      <th className={TH}>Stok Sebelum → Sesudah</th>
+                      <th className={TH}>Oleh</th>
+                      <th className={TH}>Tanggal</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="text-slate-700">
                     {data.penambahan_stok.map((s) => (
-                      <tr key={s.id} className="border-b last:border-0">
+                      <tr key={s.id} className="border-b border-slate-100 last:border-0">
                         <td className="py-2 pr-3">{s.part}</td>
                         <td className="py-2 pr-3">{s.part_number}</td>
                         <td className="py-2 pr-3">

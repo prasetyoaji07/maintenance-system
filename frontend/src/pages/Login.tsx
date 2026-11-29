@@ -6,6 +6,9 @@ interface Props {
   onLogin: (user: User) => void
 }
 
+const INPUT =
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-colors duration-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200'
+
 function Login({ onLogin }: Props) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,52 +31,68 @@ function Login({ onLogin }: Props) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
       <form
         onSubmit={kirimLogin}
-        className="w-full max-w-sm rounded-2xl bg-white p-8 shadow"
+        className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white"
       >
-        <h1 className="mb-1 text-xl font-bold text-blue-700">
-          Sistem Maintenance dan Spare Part
-        </h1>
-        <p className="mb-6 text-sm text-slate-500">Masuk untuk melanjutkan</p>
+        <div className="bg-blue-100 px-8 py-3 text-sm font-medium text-blue-800">
+          Masuk ke akun Anda
+        </div>
 
-        <label className="mb-1 block text-sm font-medium text-slate-700">
-          Email
-        </label>
-        <input
-          type="email"
-          required
-          autoFocus
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2"
-        />
-
-        <label className="mb-1 block text-sm font-medium text-slate-700">
-          Password
-        </label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2"
-        />
-
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-700">
-            {error}
+        <div className="p-8">
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Sistem Maintenance dan Spare Part
+          </h1>
+          <p className="mb-6 mt-1 text-sm text-slate-500">
+            Masuk untuk melanjutkan
           </p>
-        )}
 
-        <button
-          type="submit"
-          disabled={memuat}
-          className="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          {memuat ? 'Memeriksa...' : 'Masuk'}
-        </button>
+          <label
+            htmlFor="email"
+            className="mb-1 block text-sm font-medium text-slate-700"
+          >
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={INPUT + ' mb-4'}
+          />
+
+          <label
+            htmlFor="password"
+            className="mb-1 block text-sm font-medium text-slate-700"
+          >
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={INPUT + ' mb-4'}
+          />
+
+          {error && (
+            <p className="mb-4 rounded-xl bg-red-100 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={memuat}
+            className="w-full rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-blue-800 disabled:opacity-60"
+          >
+            {memuat ? 'Memeriksa...' : 'Masuk'}
+          </button>
+        </div>
       </form>
     </div>
   )

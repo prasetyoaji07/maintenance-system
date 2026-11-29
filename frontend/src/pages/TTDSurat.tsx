@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ambil, kirim } from '../api'
 import type { User } from '../types'
@@ -27,6 +26,10 @@ interface TiketTTD {
 interface Props {
   user: User
 }
+
+const KARTU = 'rounded-2xl border border-slate-200 bg-white p-6'
+const INPUT =
+  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100 disabled:text-slate-400'
 
 export default function TTDSurat({ user }: Props) {
   const [tiket, setTiket] = useState<TiketTTD[]>([])
@@ -177,10 +180,10 @@ export default function TTDSurat({ user }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">TTD Surat Kerusakan</h1>
+          <h1 className="text-lg font-semibold text-slate-900">TTD Surat Kerusakan</h1>
           <p className="mt-1 text-sm text-slate-500">
             Antrean tiket yang memerlukan tanda tangan Foreman dan SPV Divisi.
           </p>
@@ -188,19 +191,19 @@ export default function TTDSurat({ user }: Props) {
         <button
           onClick={() => void muatTiket()}
           disabled={loading}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
           {loading ? 'Memuat...' : 'Muat Ulang'}
         </button>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
       {pesan && (
-        <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+        <div role="status" className="rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
           {pesan}
         </div>
       )}
@@ -208,7 +211,7 @@ export default function TTDSurat({ user }: Props) {
       {loading ? (
         <p className="text-sm text-slate-500">Memuat antrean tanda tangan...</p>
       ) : tiket.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
           <p className="font-semibold text-slate-700">Belum ada tiket menunggu TTD</p>
           <p className="mt-1 text-sm text-slate-500">
             Tiket yang sesuai divisi dan memerlukan tanda tangan akan muncul di sini.
@@ -217,23 +220,23 @@ export default function TTDSurat({ user }: Props) {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {tiket.map((item) => (
-            <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article key={item.id} className={KARTU}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Tiket #{item.id}
                   </p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-800">{item.mesin}</h2>
+                  <h2 className="mt-1 text-lg font-semibold text-slate-900">{item.mesin}</h2>
                   <p className="text-sm text-slate-500">
                     Divisi {item.divisi}{item.line ? ` • Line ${item.line}` : ''}
                   </p>
                 </div>
-                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                   Menunggu TTD
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2 text-sm">
+              <div className="mt-4 space-y-2 text-sm text-slate-700">
                 <p><span className="font-semibold">Pelapor:</span> {item.pelapor}</p>
                 <p><span className="font-semibold">Tanggal:</span> {tanggal(item.created_at)}</p>
                 <p><span className="font-semibold">Keluhan:</span> {item.keluhan}</p>
@@ -249,15 +252,15 @@ export default function TTDSurat({ user }: Props) {
               </div>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <p className="font-semibold">Foreman</p>
+                <div className="rounded-xl bg-slate-50 p-3 text-sm">
+                  <p className="font-semibold text-slate-800">Foreman</p>
                   <p className={item.foreman_sudah ? 'text-green-700' : 'text-amber-700'}>
                     {item.foreman_sudah ? `Sudah: ${item.foreman_oleh}` : 'Belum tanda tangan'}
                   </p>
                   {item.foreman_at && <p className="mt-1 text-xs text-slate-500">{tanggal(item.foreman_at)}</p>}
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <p className="font-semibold">SPV Divisi</p>
+                <div className="rounded-xl bg-slate-50 p-3 text-sm">
+                  <p className="font-semibold text-slate-800">SPV Divisi</p>
                   <p className={item.spv_sudah ? 'text-green-700' : 'text-amber-700'}>
                     {item.spv_sudah ? `Sudah: ${item.spv_oleh}` : 'Belum tanda tangan'}
                   </p>
@@ -274,7 +277,7 @@ export default function TTDSurat({ user }: Props) {
                   setIdPenandaTangan('')
                   bersihkanCanvas()
                 }}
-                className="mt-4 w-full rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800"
+                className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
               >
                 {item.foreman_sudah && item.spv_sudah ? 'Lihat Tiket' : 'Buka Form TTD'}
               </button>
@@ -284,17 +287,17 @@ export default function TTDSurat({ user }: Props) {
       )}
 
       {pilihan && (
-        <section className="rounded-xl border border-blue-200 bg-white p-5 shadow-sm md:p-6">
+        <section className="rounded-2xl border border-blue-200 bg-white p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-slate-800">Form Tanda Tangan</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Form Tanda Tangan</h2>
               <p className="mt-1 text-sm text-slate-500">
                 Tiket #{pilihan.id} • {pilihan.mesin} • Divisi {pilihan.divisi}
               </p>
             </div>
             <button
               onClick={() => setPilihan(null)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               Tutup
             </button>
@@ -302,7 +305,7 @@ export default function TTDSurat({ user }: Props) {
 
           <div className="mt-5 max-w-2xl space-y-4">
             <div>
-              <label htmlFor="slot-ttd" className="mb-1 block text-sm font-semibold text-slate-700">
+              <label htmlFor="slot-ttd" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 Tanda tangan sebagai
               </label>
               <select
@@ -310,7 +313,7 @@ export default function TTDSurat({ user }: Props) {
                 value={slot}
                 onChange={(e) => setSlot(e.target.value as SlotTTD)}
                 disabled={!modeInstaller}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 disabled:bg-slate-100"
+                className={INPUT}
               >
                 <option value="foreman">Foreman Divisi</option>
                 <option value="spv">SPV Divisi</option>
@@ -324,7 +327,7 @@ export default function TTDSurat({ user }: Props) {
 
             {modeInstaller && (
               <div>
-                <label htmlFor="id-penanda" className="mb-1 block text-sm font-semibold text-slate-700">
+                <label htmlFor="id-penanda" className="mb-1.5 block text-sm font-semibold text-slate-700">
                   ID akun penanda tangan
                 </label>
                 <input
@@ -334,7 +337,7 @@ export default function TTDSurat({ user }: Props) {
                   value={idPenandaTangan}
                   onChange={(e) => setIdPenandaTangan(e.target.value)}
                   placeholder="Masukkan ID akun Foreman/SPV"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5"
+                  className={INPUT}
                 />
                 <p className="mt-1 text-xs text-slate-500">
                   Gunakan ID akun yang valid dan sesuai divisi. Backend akan memvalidasi role serta divisinya.
@@ -344,7 +347,7 @@ export default function TTDSurat({ user }: Props) {
 
             <div>
               <p className="mb-2 text-sm font-semibold text-slate-700">Area tanda tangan</p>
-              <div className="overflow-hidden rounded-lg border border-slate-300 bg-white">
+              <div className="overflow-hidden rounded-xl border border-slate-300 bg-white">
                 <canvas
                   ref={canvasRef}
                   width={700}
@@ -367,14 +370,14 @@ export default function TTDSurat({ user }: Props) {
               <button
                 onClick={bersihkanCanvas}
                 disabled={menyimpan}
-                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 Hapus TTD
               </button>
               <button
                 onClick={() => void simpanTTD()}
                 disabled={menyimpan || (slot === 'foreman' ? pilihan.foreman_sudah : pilihan.spv_sudah)}
-                className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {menyimpan ? 'Menyimpan...' : 'Simpan Tanda Tangan'}
               </button>
