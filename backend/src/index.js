@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const db = require("./db");
 
 const mesinRouter = require("./routes/mesin");
 const usersRouter = require("./routes/users");
@@ -12,13 +13,33 @@ const prediksiRouter = require("./routes/prediksi");
 const pmRouter = require("./routes/pm");
 const laporanRouter = require("./routes/laporan");
 const analisisRouter = require("./routes/analisis");
+const analisisBulananRouter = require("./routes/analisisBulanan");
 const { jalankanAutoGeneratePM } = require("./autoGeneratePM");
 const alurDivisiRouter = require("./routes/alurDivisi");
 const penugasanMaintenanceRouter = require("./routes/penugasanMaintenance");
 
 const app = express();
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+app.use(
+  cors(
+    allowedOrigins.length
+      ? { origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin)) }
+      : undefined // kosong = lokal, tetap terbuka
+  )
+);
 app.use(express.json({ limit: "2mb" }));
+app.get("/api/health", async (req, res) => {
+  try {
+    await db.query("SELECT 1");
+    res.status(200).json({ status: "ok", db: "ok" });
+  } catch (err) {
+    console.error("Health check gagal:", err.message);
+    res.status(503).json({ status: "error", db: "down" });
+  }
+});
 app.use("/auth", require("./routes/auth"));
 
 app.get("/", (req, res) => {
@@ -38,6 +59,7 @@ app.use("/prediksi", prediksiRouter);
 app.use("/pm", pmRouter);
 app.use("/laporan", laporanRouter);
 app.use("/analisis", analisisRouter);
+app.use("/analisis", analisisBulananRouter);
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => {
