@@ -13,6 +13,8 @@ const pool = mysql.createPool({
       : undefined,
   waitForConnections: true,
   connectionLimit: 5,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
   timezone: "Z",
 });
 
